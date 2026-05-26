@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Демо транзакций — Модуль 16</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #f4f7f6; padding: 40px 0; }
+    .card { border-radius: 12px; border: none; box-shadow: 0 4px 15px rgba(0,0,0,.06); }
+    pre  { white-space: pre-wrap; margin: 0; font-size: .9rem; }
+  </style>
+</head>
+<body>
+<div class="container" style="max-width: 760px;">
+
+  <h1 class="text-center mb-2">Транзакции в Django ORM</h1>
+  <p class="text-center text-muted mb-5">
+    Нажмите кнопку и наблюдайте, что происходит с базой данных
+  </p>
+
+  <!-- Кнопки -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="card p-4 h-100">
+        <h5 class="text-success">Успешная транзакция</h5>
+        <p class="text-muted small">
+          Создаёт студента, курс и запись.
+          Все три операции сохраняются в БД.
+        </p>
+        <form method="post">
+          {% csrf_token %}
+          <button name="action" value="success" class="btn btn-success w-100">
+            Выполнить и сохранить
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card p-4 h-100">
+        <h5 class="text-danger">Откат транзакции</h5>
+        <p class="text-muted small">
+          Создаёт студента и курс, затем намеренно
+          вызывает ошибку. Оба объекта исчезают.
+        </p>
+        <form method="post">
+          {% csrf_token %}
+          <button name="action" value="rollback" class="btn btn-danger w-100">
+            Выполнить и откатить
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Результат -->
+  {% if result %}
+  <div class="alert alert-success">
+    <strong>Результат:</strong>
+    <pre class="mt-2">{{ result }}</pre>
+  </div>
+  {% endif %}
+
+  {% if error %}
+  <div class="alert alert-danger">
+    <strong>Транзакция отменена — ROLLBACK:</strong>
+    <pre class="mt-2">{{ error }}</pre>
+  </div>
+  {% endif %}
+
+  <!-- Текущее состояние БД -->
+  <div class="row g-3 mt-2">
+    <div class="col-md-6">
+      <div class="card p-4">
+        <h6 class="mb-3">Студенты в БД ({{ students.count }})</h6>
+        {% for s in students %}
+          <div class="d-flex justify-content-between border-bottom py-1">
+            <span>{{ s.name }}</span>
+            <small class="text-muted">id={{ s.id }}</small>
+          </div>
+        {% empty %}
+          <p class="text-muted small">Пусто</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card p-4">
+        <h6 class="mb-3">Курсы в БД ({{ courses.count }})</h6>
+        {% for c in courses %}
+          <div class="d-flex justify-content-between border-bottom py-1">
+            <span>{{ c.title }}</span>
+            <small class="text-muted">{{ c.price }} ₸</small>
+          </div>
+        {% empty %}
+          <p class="text-muted small">Пусто</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center mt-5">
+    <a href="/analytics/" class="btn btn-outline-secondary btn-sm">← Аналитика</a>
+    <a href="/admin/" class="btn btn-outline-secondary btn-sm ms-2">Админка</a>
+  </div>
+
+</div>
+</body>
+</html>

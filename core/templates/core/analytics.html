@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Аналитика курсов — Модуль 16</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f7f6; padding: 40px 0; }
+        .analytics-card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 30px; }
+        .badge-price { font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="text-center mb-5">Панель аналитики (Расширенные инструменты ORM)</h1>
+
+    <div class="row">
+        <div class="col-md-7">
+            <div class="analytics-card">
+                <h3 class="mb-4 text-primary">🏆 Топ-3 самых дорогих курса</h3>
+                <p class="text-muted small">Данные получены с ограничением выборки через SQL `LIMIT 3` (срез `[:3]` в Django ORM).</p>
+
+                <div class="list-group">
+                    {% for course in courses %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center p-3">
+                            <div>
+                                <h5 class="mb-1">{{ forloop.counter }}. {{ course.title }}</h5>
+                                <small class="text-muted">ID курса в базе данных: {{ course.id }}</small>
+                            </div>
+                            <span class="badge bg-danger rounded-pill badge-price">{{ course.price }} ₸</span>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">Нет курсов, соответствующих критериям (дороже 5000 ₸).</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="analytics-card">
+                <h3 class="mb-3 text-success">📉 Самый доступный курс</h3>
+                {% if cheapest %}
+                    <div class="p-3 bg-light border rounded">
+                        <h5>{{ cheapest.title }}</h5>
+                        <p class="mb-0 text-muted">Цена: <b class="text-success">{{ cheapest.price }} ₸</b></p>
+                    </div>
+                {% else %}
+                    <p class="text-muted">Данные отсутствуют.</p>
+                {% endif %}
+            </div>
+
+
+        </div>
+    </div>
+
+    <div class="row mt-4">
+    <div class="col-12">
+        <div class="analytics-card">
+            <h3 class="mb-4 text-warning">⭐ Премиум-курсы</h3>
+            <p class="text-muted small">
+                Расширенные курсы — наследуются от базовой модели Course
+                (Multi-table inheritance).
+            </p>
+            <div class="list-group">
+                {% for pc in premium_courses %}
+                    <div class="list-group-item p-3">
+                        <div class="d-flex justify-content-between">
+                            <h5 class="mb-1">{{ pc.title }}</h5>
+                            <span class="badge bg-warning text-dark">{{ pc.price }} ₸</span>
+                        </div>
+                        <small class="text-muted">
+                            👤 Ментор: <b>{{ pc.mentor_name }}</b> &nbsp;|&nbsp;
+                            👥 Мест: <b>{{ pc.max_students }}</b> &nbsp;|&nbsp;
+                            🎓 Сертификат:
+                            <b>{% if pc.has_certificate %}Да{% else %}Нет{% endif %}</b>
+                        </small>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">Премиум-курсы ещё не добавлены.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div class="text-center mt-4">
+        <a href="/admin/" class="btn btn-outline-secondary">Перейти в админку для добавления данных</a>
+    </div>
+</div>
+
+</body>
+</html>
